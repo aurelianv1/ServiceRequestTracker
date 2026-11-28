@@ -1,4 +1,3 @@
-"! @testing ZCL_SRT_PRIORITY_CALCULATOR
 CLASS ltc_priority_calculator DEFINITION FINAL FOR TESTING
   DURATION SHORT
   RISK LEVEL HARMLESS.
@@ -14,17 +13,11 @@ CLASS ltc_priority_calculator DEFINITION FINAL FOR TESTING
     CLASS-METHODS class_teardown.
     METHODS setup.
 
-    "! Due tomorrow -> within the 'High' threshold of the configuration
     METHODS due_tomorrow_is_high FOR TESTING.
-    "! Due in 5 days -> within the 'Medium' threshold of the configuration
     METHODS due_in_five_days_is_medium FOR TESTING.
-    "! Due in a month -> 'Low'
     METHODS due_in_a_month_is_low FOR TESTING.
-    "! Already overdue -> most urgent derivable priority, never 'Critical'
     METHODS overdue_is_high FOR TESTING.
-    "! No due date maintained -> 'Medium'
     METHODS no_due_date_is_medium FOR TESTING.
-    "! Empty configuration table -> built-in fallback thresholds are used
     METHODS fallback_without_config FOR TESTING.
 
 ENDCLASS.
@@ -47,8 +40,6 @@ CLASS ltc_priority_calculator IMPLEMENTATION.
 
     sql_test_environment->clear_doubles( ).
 
-    "Thresholds deliberately differ from the delivered ones (2/7 days)
-    "to prove that the configuration table is read
     priorities = VALUE #( ( priority = zif_srt_constants=>priority-critical max_days = 0 )
                           ( priority = zif_srt_constants=>priority-high     max_days = 1 )
                           ( priority = zif_srt_constants=>priority-medium   max_days = 5 )

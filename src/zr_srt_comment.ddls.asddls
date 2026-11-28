@@ -22,7 +22,6 @@ define view entity ZR_SRT_Comment
       @Semantics.systemDateTime.createdAt: true
       created_at            as CreatedAt,
 
-      //local ETag field --> OData ETag
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       local_last_changed_at as LocalLastChangedAt,
 

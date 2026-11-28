@@ -19,6 +19,5 @@ define view entity ZC_SRT_Comment
 
       LocalLastChangedAt,
 
-      /* Associations */
       _Request : redirected to parent ZC_SRT_Request
 }

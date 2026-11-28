@@ -44,7 +44,6 @@ define root view entity ZC_SRT_Request
       LastChangedAt,
       LocalLastChangedAt,
 
-      /* Associations */
       _Comment : redirected to composition child ZC_SRT_Comment,
       _Priority,
       _Status

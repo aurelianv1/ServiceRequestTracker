@@ -1,4 +1,3 @@
-"! @testing BDEF:ZR_SRT_Request
 CLASS ltc_request DEFINITION FINAL FOR TESTING
   DURATION SHORT
   RISK LEVEL HARMLESS.
@@ -18,48 +17,30 @@ CLASS ltc_request DEFINITION FINAL FOR TESTING
       sql_test_environment TYPE REF TO if_osql_test_environment.
 
     CLASS-METHODS:
-      "! Instantiate the handlers and set up the test doubles
       class_setup,
-      "! Destroy the test doubles
       class_teardown.
 
     METHODS:
-      "! Reset test doubles and fill the priority configuration
       setup,
-      "! Reset the transactional buffer
       teardown.
 
     METHODS:
-      "! { @link ..lhc_request.METH:setRequestID } continues after the highest existing ID
-      "! and leaves requests that already have an ID untouched.
       set_request_id_draws_next    FOR TESTING,
 
-      "! { @link ..lhc_request.METH:determineStatus } derives New / In Progress from the
-      "! assignee and never touches escalated requests.
       status_follows_assignee      FOR TESTING,
 
-      "! { @link ..lhc_request.METH:calculatePriority } uses the configured thresholds
-      "! and keeps the critical priority of escalated requests.
       priority_from_due_date       FOR TESTING,
 
-      "! { @link ..lhc_request.METH:validateTitle } rejects a request without title.
       validate_title_missing       FOR TESTING,
 
-      "! { @link ..lhc_request.METH:validateDueDate } rejects a due date before the creation
-      "! date and accepts one after it.
       validate_due_date            FOR TESTING,
 
-      "! { @link ..lhc_request.METH:closeRequest } closes the request and returns it.
       close_request                FOR TESTING,
 
-      "! { @link ..lhc_request.METH:escalateRequest } sets status Escalated and priority Critical.
       escalate_request             FOR TESTING,
 
-      "! { @link ..lhc_request.METH:get_instance_features } makes closed requests read-only
-      "! and only offers Reopen for them.
       features_by_status           FOR TESTING,
 
-      "! { @link ..lhc_comment.METH:validateCommentText } rejects an empty comment.
       validate_empty_comment       FOR TESTING.
 
 ENDCLASS.
@@ -237,7 +218,6 @@ CLASS ltc_request IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( exp = 1  act = lines( failed-request ) ).
     cl_abap_unit_assert=>assert_equals( exp = uuid1  act = failed-request[ 1 ]-RequestUUID ).
 
-    "One state-area reset per request plus one error message
     cl_abap_unit_assert=>assert_equals( exp = 3  act = lines( reported-request ) ).
     LOOP AT reported-request INTO DATA(message) WHERE %msg IS BOUND.
       cl_abap_unit_assert=>assert_equals( exp = uuid1  act = message-RequestUUID ).
@@ -252,7 +232,6 @@ CLASS ltc_request IMPLEMENTATION.
       failed            TYPE RESPONSE FOR FAILED LATE zr_srt_request,
       reported          TYPE RESPONSE FOR REPORTED LATE zr_srt_request.
 
-    "Created on 2026-10-01
     request_mock_data = VALUE #(
         ( request_uuid = uuid1  created_at = '20261001120000.0000000'  due_date = '20260930' )
         ( request_uuid = uuid2  created_at = '20261001120000.0000000'  due_date = '20261001' )

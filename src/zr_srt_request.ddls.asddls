@@ -45,12 +45,10 @@ define root view entity ZR_SRT_Request
       @Semantics.user.localInstanceLastChangedBy: true
       last_changed_by       as LastChangedBy,
 
-      //total ETag field
       @EndUserText.label: 'Last Changed At'
       @Semantics.systemDateTime.lastChangedAt: true
       last_changed_at       as LastChangedAt,
 
-      //local ETag field --> OData ETag
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       local_last_changed_at as LocalLastChangedAt,
 

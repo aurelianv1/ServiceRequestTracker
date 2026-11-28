@@ -64,15 +64,12 @@ CLASS lhc_request IMPLEMENTATION.
                         %action-assignToMe      = COND #( WHEN is_closed = abap_true OR is_mine = abap_true
                                                           THEN if_abap_behv=>fc-o-disabled
                                                           ELSE if_abap_behv=>fc-o-enabled )
-                        "A closed request is read-only until it is reopened
                         %action-Edit            = COND #( WHEN is_closed = abap_true
                                                           THEN if_abap_behv=>fc-o-disabled
                                                           ELSE if_abap_behv=>fc-o-enabled ) ) ).
   ENDMETHOD.
 
   METHOD get_global_authorizations.
-    "No custom authorization object in this demo: every user of the app may
-    "create, change and delete requests. Ownership rules are checked per instance.
     IF requested_authorizations-%create = if_abap_behv=>mk-on.
       result-%create = if_abap_behv=>auth-allowed.
     ENDIF.
@@ -98,7 +95,6 @@ CLASS lhc_request IMPLEMENTATION.
       FAILED failed.
 
     LOOP AT requests INTO DATA(request).
-      "Only the requester may delete a request; everybody may work on it
       DATA(may_delete) = xsdbool( request-CreatedBy IS INITIAL OR request-CreatedBy = current_user ).
 
       APPEND VALUE #( %tky         = request-%tky
@@ -192,7 +188,6 @@ CLASS lhc_request IMPLEMENTATION.
         WITH VALUE #( FOR request IN requests
                       ( %tky       = request-%tky
                         AssignedTo = current_user
-                        "An escalated request stays escalated
                         Status     = COND #( WHEN request-Status = zif_srt_constants=>status-escalated
                                              THEN request-Status
                                              ELSE zif_srt_constants=>status-in_progress ) ) ).
@@ -207,7 +202,6 @@ CLASS lhc_request IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD setRequestID.
-    "Ensure idempotence
     READ ENTITIES OF zr_srt_request IN LOCAL MODE
       ENTITY Request
         FIELDS ( RequestID )
@@ -236,7 +230,6 @@ CLASS lhc_request IMPLEMENTATION.
         WITH CORRESPONDING #( keys )
       RESULT DATA(requests).
 
-    "Escalated and closed requests are only changed by their actions
     DELETE requests WHERE Status = zif_srt_constants=>status-escalated
                        OR Status = zif_srt_constants=>status-closed.
 
@@ -265,7 +258,6 @@ CLASS lhc_request IMPLEMENTATION.
         WITH CORRESPONDING #( keys )
       RESULT DATA(requests).
 
-    "An escalated request keeps its critical priority
     DELETE requests WHERE Status = zif_srt_constants=>status-escalated.
     CHECK requests IS NOT INITIAL.
 

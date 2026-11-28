@@ -1,6 +1,3 @@
-"! Fills the configuration tables and creates demo service requests.
-"! Run it with F9 (Run as ABAP Application - Console) after the first pull.
-"! Existing requests are deleted, so the app always starts from the same state.
 CLASS zcl_srt_data_generator DEFINITION
   PUBLIC
   FINAL
@@ -32,7 +29,6 @@ CLASS zcl_srt_data_generator IMPLEMENTATION.
     DATA priorities TYPE STANDARD TABLE OF zsrt_priority WITH EMPTY KEY.
     DATA statuses   TYPE STANDARD TABLE OF zsrt_status WITH EMPTY KEY.
 
-    "Criticality: 0 neutral, 1 negative (red), 2 critical (orange), 3 positive (green), 5 information (blue)
     priorities = VALUE #( ( priority = zif_srt_constants=>priority-critical description = 'Critical' max_days = 0    criticality = 1 )
                           ( priority = zif_srt_constants=>priority-high     description = 'High'     max_days = 2    criticality = 2 )
                           ( priority = zif_srt_constants=>priority-medium   description = 'Medium'   max_days = 7    criticality = 0 )
@@ -61,7 +57,6 @@ CLASS zcl_srt_data_generator IMPLEMENTATION.
 
     DATA(today) = cl_abap_context_info=>get_system_date( ).
 
-    "Created through EML, so numbering, determinations and validations run as in the app
     MODIFY ENTITIES OF zr_srt_request
       ENTITY Request
         CREATE FIELDS ( Title Description DueDate AssignedTo )
@@ -127,7 +122,6 @@ CLASS zcl_srt_data_generator IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    "Bring two of the requests into a later state through the BO actions
     MODIFY ENTITIES OF zr_srt_request
       ENTITY Request
         EXECUTE escalateRequest FROM VALUE #( ( RequestUUID = mapped-request[ %cid = 'R3' ]-RequestUUID ) )
